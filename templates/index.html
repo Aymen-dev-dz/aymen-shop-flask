@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section id="home" class="hero">
+    <div class="hero-bg">
+        <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1470&auto=format&fit=crop"
+            alt="Supplement Store Background">
+        <div class="overlay"></div>
+    </div>
+    <div class="container hero-content">
+        <div class="hero-badge" data-reveal>Elite Nutrition</div>
+        <h1 class="hero-title" data-reveal="delay-1">Fuel Your <br><span class="gradient-text">Ambition</span>
+        </h1>
+        <p class="hero-subtitle" data-reveal="delay-2">Premium supplements and gym gear to help you reach your peak
+            physical potential.</p>
+        <div class="hero-btns" data-reveal="delay-3">
+            <a href="#products" class="btn btn-primary">Shop Now</a>
+            <a href="#features" class="btn btn-secondary">Learn More</a>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="section">
+    <div class="container">
+        <div class="section-header" data-reveal>
+            <h2 class="section-title">Why Choose <span class="highlight">Aymen Fit</span></h2>
+            <p class="section-desc">Your trusted partner in health and fitness</p>
+        </div>
+        <div class="responsive-grid">
+            <div class="feature-card" data-reveal>
+                <div class="feature-icon">
+                    <i class="fas fa-certificate"></i>
+                    <div class="icon-glow"></div>
+                </div>
+                <div class="feature-info">
+                    <h3>Premium Quality</h3>
+                    <div class="feature-accent"></div>
+                    <p>100% authentic products from trusted elite brands</p>
+                </div>
+            </div>
+            <div class="feature-card" data-reveal>
+                <div class="feature-icon">
+                    <i class="fas fa-bolt-lightning"></i>
+                    <div class="icon-glow"></div>
+                </div>
+                <div class="feature-info">
+                    <h3>Fast Delivery</h3>
+                    <div class="feature-accent"></div>
+                    <p>Quick and secure shipping across all Algerian regions</p>
+                </div>
+            </div>
+            <div class="feature-card" data-reveal>
+                <div class="feature-icon">
+                    <i class="fas fa-headset"></i>
+                    <div class="icon-glow"></div>
+                </div>
+                <div class="feature-info">
+                    <h3>24/7 Support</h3>
+                    <div class="feature-accent"></div>
+                    <p>Expert fitness advice whenever you need it most</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Products Section -->
+<section id="products" class="products section">
+    <div class="container">
+        <div class="section-header" data-reveal>
+            {% if search_query %}
+            <h2 class="section-title">Results for <span class="highlight">"{{ search_query }}"</span></h2>
+            <p class="section-desc">Found {{ products|length }} matching products</p>
+            {% else %}
+            <h2 class="section-title">Top <span class="highlight">Sellers</span></h2>
+            <p class="section-desc">Elite fuel for your physical evolution</p>
+            {% endif %}
+        </div>
+
+        <!-- Category Filter -->
+        <div class="category-filter" data-reveal>
+            <button class="filter-btn active" onclick="filterProducts('all')">All Products</button>
+            <button class="filter-btn" onclick="filterProducts('Protein')">Protein</button>
+            <button class="filter-btn" onclick="filterProducts('Amino Acids')">Amino Acids</button>
+            <button class="filter-btn" onclick="filterProducts('Wellness')">Wellness</button>
+        </div>
+
+        <div class="product-grid">
+            {% for product in products %}
+            <div class="product-card" data-reveal data-category="{{ product.category }}">
+                <div class="product-image">
+                    {% if product.image.startswith('http') %}
+                    <img src="{{ product.image }}" alt="{{ product.name }}">
+                    {% else %}
+                    <img src="{{ url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}">
+                    {% endif %}
+                    <div class="product-badge">New</div>
+                    <div class="product-overlay">
+                        <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn-icon"
+                            title="Add to Cart"><i class="fas fa-cart-plus"></i></a>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <p class="product-category">{{ product.category }}</p>
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <div class="product-price">
+                        <span class="current">{{ "{:,.0f}".format(product.price) }} DZD</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% if not products and search_query %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 50px;">
+                <i class="fas fa-search"
+                    style="font-size: 3rem; color: var(--text-muted); opacity: 0.3; margin-bottom: 20px;"></i>
+                <h3 style="color: var(--text-main);">No products found</h3>
+                <p style="color: var(--text-muted);">Try searching for something else or browse our categories.</p>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary" style="margin-top: 20px;">View All
+                    Products</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container" style="text-align: center;">
+        <h2 style="font-size: 2.5rem; margin-bottom: 20px; color: #fff;">Ready to Transform Your Body?</h2>
+        <p style="font-size: 1.2rem; margin-bottom: 40px; color: var(--text-muted);">Start your fitness journey
+            with premium supplements</p>
+        <a href="#products" class="btn btn-primary">Shop Now</a>
+    </div>
+</section>
+
+<script>
+    function filterProducts(category) {
+        const cards = document.querySelectorAll('.product-card');
+        const buttons = document.querySelectorAll('.filter-btn');
+
+        buttons.forEach(btn => {
+            btn.classList.remove('active');
+            if ((category === 'all' && btn.textContent.toLowerCase().includes('all')) ||
+                btn.textContent.includes(category)) {
+                btn.classList.add('active');
+            }
+        });
+
+        cards.forEach(card => {
+            if (category === 'all' || card.dataset.category === category) {
+                card.style.display = 'block';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 10);
+            } else {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.display = 'none';
+                }, 300);
+            }
+        });
+    }
+</script>
+{% endblock %}

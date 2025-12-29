@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 150px; min-height: 80vh;">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Secure <span class="highlight">Checkout</span></h2>
+            <p>Complete your order in just a few steps</p>
+        </div>
+
+        <div class="checkout-grid">
+            <!-- Order Summary -->
+            <div
+                style="background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 30px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08);">
+                <h3 style="margin-bottom: 25px; font-size: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-shopping-cart"></i> Order Summary
+                </h3>
+                <div style="max-height: 400px; overflow-y: auto;">
+                    {% for item in cart_items %}
+                    <div
+                        style="display: flex; gap: 15px; padding: 15px; margin-bottom: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
+                        {% if item.product.image.startswith('http') %}
+                        <img src="{{ item.product.image }}" alt="{{ item.product.name }}"
+                            style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                        {% else %}
+                        <img src="{{ url_for('static', filename='images/' + item.product.image) }}"
+                            alt="{{ item.product.name }}"
+                            style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                        {% endif %}
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; color: #fff; margin-bottom: 5px;">{{ item.product.name }}
+                            </div>
+                            <div style="color: #636e72; font-size: 0.9rem;">Qty: {{ item.qty }}</div>
+                        </div>
+                        <div style="color: var(--accent-color); font-weight: 700; font-size: 1.1rem;">
+                            {{ "{:,.0f}".format(item.subtotal) }} DZD
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div style="border-top: 1px solid rgba(255, 255, 255, 0.08); margin-top: 20px; padding-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span style="color: #a0a0a0;">Subtotal</span>
+                        <span style="color: #fff;">{{ "{:,.0f}".format(total) }} DZD</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                        <span style="color: #a0a0a0;">Shipping</span>
+                        <span style="color: #00b894;">Free</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 1.4rem; font-weight: 700;">
+                        <span>Total</span>
+                        <span class="highlight">{{ "{:,.0f}".format(total) }} DZD</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Checkout Form -->
+            <div
+                style="background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 30px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08);">
+                <h3 style="margin-bottom: 25px; font-size: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-user"></i> Shipping Details
+                </h3>
+                <form action="{{ url_for('checkout') }}" method="POST">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 10px; color: #a0a0a0; font-size: 0.9rem;">
+                                <i class="fas fa-user"></i> First Name
+                            </label>
+                            <input type="text" name="first_name" required placeholder="John"
+                                style="width: 100%; padding: 12px 15px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; border-radius: 8px; font-family: 'Outfit', sans-serif;">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 10px; color: #a0a0a0; font-size: 0.9rem;">
+                                <i class="fas fa-user"></i> Last Name
+                            </label>
+                            <input type="text" name="last_name" required placeholder="Doe"
+                                style="width: 100%; padding: 12px 15px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; border-radius: 8px; font-family: 'Outfit', sans-serif;">
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 10px; color: #a0a0a0; font-size: 0.9rem;">
+                                <i class="fas fa-phone"></i> Telephone
+                            </label>
+                            <input type="tel" name="phone" required placeholder="05XX XX XX XX"
+                                style="width: 100%; padding: 12px 15px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; border-radius: 8px; font-family: 'Outfit', sans-serif;">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 10px; color: #a0a0a0; font-size: 0.9rem;">
+                                <i class="fas fa-envelope"></i> Email
+                            </label>
+                            <input type="email" name="email" required placeholder="your.email@example.com"
+                                style="width: 100%; padding: 12px 15px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; border-radius: 8px; font-family: 'Outfit', sans-serif;">
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 25px;">
+                        <label style="display: block; margin-bottom: 10px; color: #a0a0a0; font-size: 0.9rem;">
+                            <i class="fas fa-city"></i> Wilaya
+                        </label>
+                        <div style="position: relative;">
+                            <select name="wilaya" required
+                                style="width: 100%; padding: 12px 15px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; border-radius: 8px; font-family: 'Outfit', sans-serif; appearance: none; cursor: pointer; background-color: #1a1a1a;">
+                                <option value="" disabled selected style="background: #1a1a1a; color: #fff;">Select your
+                                    Wilaya</option>
+                                <option value="01 - Adrar" style="background: #1a1a1a; color: #fff;">01 - Adrar</option>
+                                <option value="02 - Chlef" style="background: #1a1a1a; color: #fff;">02 - Chlef</option>
+                                <option value="03 - Laghouat" style="background: #1a1a1a; color: #fff;">03 - Laghouat
+                                </option>
+                                <option value="04 - Oum El Bouaghi" style="background: #1a1a1a; color: #fff;">04 - Oum
+                                    El Bouaghi</option>
+                                <option value="05 - Batna" style="background: #1a1a1a; color: #fff;">05 - Batna</option>
+                                <option value="06 - Béjaïa" style="background: #1a1a1a; color: #fff;">06 - Béjaïa
+                                </option>
+                                <option value="07 - Biskra" style="background: #1a1a1a; color: #fff;">07 - Biskra
+                                </option>
+                                <option value="08 - Béchar" style="background: #1a1a1a; color: #fff;">08 - Béchar
+                                </option>
+                                <option value="09 - Blida" style="background: #1a1a1a; color: #fff;">09 - Blida</option>
+                                <option value="10 - Bouira" style="background: #1a1a1a; color: #fff;">10 - Bouira
+                                </option>
+                                <option value="11 - Tamanrasset" style="background: #1a1a1a; color: #fff;">11 -
+                                    Tamanrasset</option>
+                                <option value="12 - Tébessa" style="background: #1a1a1a; color: #fff;">12 - Tébessa
+                                </option>
+                                <option value="13 - Tlemcen" style="background: #1a1a1a; color: #fff;">13 - Tlemcen
+                                </option>
+                                <option value="14 - Tiaret" style="background: #1a1a1a; color: #fff;">14 - Tiaret
+                                </option>
+                                <option value="15 - Tizi Ouzou" style="background: #1a1a1a; color: #fff;">15 - Tizi
+                                    Ouzou</option>
+                                <option value="16 - Alger" style="background: #1a1a1a; color: #fff;">16 - Alger</option>
+                                <option value="17 - Djelfa" style="background: #1a1a1a; color: #fff;">17 - Djelfa
+                                </option>
+                                <option value="18 - Jijel" style="background: #1a1a1a; color: #fff;">18 - Jijel</option>
+                                <option value="19 - Sétif" style="background: #1a1a1a; color: #fff;">19 - Sétif</option>
+                                <option value="20 - Saïda" style="background: #1a1a1a; color: #fff;">20 - Saïda</option>
+                                <option value="21 - Skikda" style="background: #1a1a1a; color: #fff;">21 - Skikda
+                                </option>
+                                <option value="22 - Sidi Bel Abbès" style="background: #1a1a1a; color: #fff;">22 - Sidi
+                                    Bel Abbès</option>
+                                <option value="23 - Annaba" style="background: #1a1a1a; color: #fff;">23 - Annaba
+                                </option>
+                                <option value="24 - Guelma" style="background: #1a1a1a; color: #fff;">24 - Guelma
+                                </option>
+                                <option value="25 - Constantine" style="background: #1a1a1a; color: #fff;">25 -
+                                    Constantine</option>
+                                <option value="26 - Médéa" style="background: #1a1a1a; color: #fff;">26 - Médéa</option>
+                                <option value="27 - Mostaganem" style="background: #1a1a1a; color: #fff;">27 -
+                                    Mostaganem</option>
+                                <option value="28 - M'Sila" style="background: #1a1a1a; color: #fff;">28 - M'Sila
+                                </option>
+                                <option value="29 - Mascara" style="background: #1a1a1a; color: #fff;">29 - Mascara
+                                </option>
+                                <option value="30 - Ouargla" style="background: #1a1a1a; color: #fff;">30 - Ouargla
+                                </option>
+                                <option value="31 - Oran" style="background: #1a1a1a; color: #fff;">31 - Oran</option>
+                                <option value="32 - El Bayadh" style="background: #1a1a1a; color: #fff;">32 - El Bayadh
+                                </option>
+                                <option value="33 - Illizi" style="background: #1a1a1a; color: #fff;">33 - Illizi
+                                </option>
+                                <option value="34 - Bordj Bou Arréridj" style="background: #1a1a1a; color: #fff;">34 -
+                                    Bordj Bou Arréridj</option>
+                                <option value="35 - Boumerdès" style="background: #1a1a1a; color: #fff;">35 - Boumerdès
+                                </option>
+                                <option value="36 - El Tarf" style="background: #1a1a1a; color: #fff;">36 - El Tarf
+                                </option>
+                                <option value="37 - Tindouf" style="background: #1a1a1a; color: #fff;">37 - Tindouf
+                                </option>
+                                <option value="38 - Tissemsilt" style="background: #1a1a1a; color: #fff;">38 -
+                                    Tissemsilt</option>
+                                <option value="39 - El Oued" style="background: #1a1a1a; color: #fff;">39 - El Oued
+                                </option>
+                                <option value="40 - Khenchela" style="background: #1a1a1a; color: #fff;">40 - Khenchela
+                                </option>
+                                <option value="41 - Souk Ahras" style="background: #1a1a1a; color: #fff;">41 - Souk
+                                    Ahras</option>
+                                <option value="42 - Tipaza" style="background: #1a1a1a; color: #fff;">42 - Tipaza
+                                </option>
+                                <option value="43 - Mila" style="background: #1a1a1a; color: #fff;">43 - Mila</option>
+                                <option value="44 - Aïn Defla" style="background: #1a1a1a; color: #fff;">44 - Aïn Defla
+                                </option>
+                                <option value="45 - Naâma" style="background: #1a1a1a; color: #fff;">45 - Naâma</option>
+                                <option value="46 - Aïn Témouchent" style="background: #1a1a1a; color: #fff;">46 - Aïn
+                                    Témouchent</option>
+                                <option value="47 - Ghardaïa" style="background: #1a1a1a; color: #fff;">47 - Ghardaïa
+                                </option>
+                                <option value="48 - Relizane" style="background: #1a1a1a; color: #fff;">48 - Relizane
+                                </option>
+                                <option value="49 - El M'Ghair" style="background: #1a1a1a; color: #fff;">49 - El
+                                    M'Ghair</option>
+                                <option value="50 - El Meniaa" style="background: #1a1a1a; color: #fff;">50 - El Meniaa
+                                </option>
+                                <option value="51 - Ouled Djellal" style="background: #1a1a1a; color: #fff;">51 - Ouled
+                                    Djellal</option>
+                                <option value="52 - Bordj Baji Mokhtar" style="background: #1a1a1a; color: #fff;">52 -
+                                    Bordj Baji Mokhtar</option>
+                                <option value="53 - Béni Abbès" style="background: #1a1a1a; color: #fff;">53 - Béni
+                                    Abbès</option>
+                                <option value="54 - Timimoun" style="background: #1a1a1a; color: #fff;">54 - Timimoun
+                                </option>
+                                <option value="55 - Touggourt" style="background: #1a1a1a; color: #fff;">55 - Touggourt
+                                </option>
+                                <option value="56 - Djanet" style="background: #1a1a1a; color: #fff;">56 - Djanet
+                                </option>
+                                <option value="57 - In Salah" style="background: #1a1a1a; color: #fff;">57 - In Salah
+                                </option>
+                                <option value="58 - In Guezzam" style="background: #1a1a1a; color: #fff;">58 - In
+                                    Guezzam</option>
+                            </select>
+                            <i class="fas fa-chevron-down"
+                                style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #a0a0a0; pointer-events: none; font-size: 0.8rem;"></i>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 30px;">
+                        <label style="display: block; margin-bottom: 10px; color: #a0a0a0; font-size: 0.9rem;">
+                            <i class="fas fa-map-marker-alt"></i> Detailed Address
+                        </label>
+                        <textarea name="address" required rows="3" placeholder="Enter your full delivery address..."
+                            style="width: 100%; padding: 12px 15px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; border-radius: 8px; font-family: 'Outfit', sans-serif; resize: vertical;"></textarea>
+                    </div>
+
+                    <div
+                        style="background: rgba(255, 62, 62, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 25px; border-left: 3px solid var(--accent-color);">
+                        <p style="color: #a0a0a0; font-size: 0.9rem; margin-bottom: 5px;"><i
+                                class="fas fa-info-circle"></i> Payment Information</p>
+                        <p style="color: #fff; font-size: 0.95rem;">You will receive payment details via email after
+                            placing your order.</p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary"
+                        style="width: 100%; padding: 15px; font-size: 1.1rem;">
+                        <i class="fas fa-check-circle"></i> Place Order
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

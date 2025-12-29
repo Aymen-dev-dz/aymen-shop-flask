@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 150px; min-height: 80vh;">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Your <span class="highlight">Cart</span></h2>
+        </div>
+
+        {% if cart_items %}
+        <div class="cart-container"
+            style="background: var(--bg-card); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 30px; border-radius: 10px; border: 1px solid var(--border-color); overflow: hidden;">
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; color: var(--text-main); min-width: 600px;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <th style="text-align: left; padding: 15px;">Product</th>
+                            <th style="text-align: center; padding: 15px;">Price</th>
+                            <th style="text-align: center; padding: 15px;">Quantity</th>
+                            <th style="text-align: center; padding: 15px;">Total</th>
+                            <th style="text-align: center; padding: 15px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart_items %}
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                            <td style="padding: 15px; display: flex; align-items: center; gap: 15px;">
+                                {% if item.product.image.startswith('http') %}
+                                <img src="{{ item.product.image }}" alt="{{ item.product.name }}"
+                                    style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                                {% else %}
+                                <img src="{{ url_for('static', filename='images/' + item.product.image) }}"
+                                    alt="{{ item.product.name }}"
+                                    style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                                {% endif %}
+                                <span style="font-weight: 600;">{{ item.product.name }}</span>
+                            </td>
+                            <td style="text-align: center; padding: 15px;">{{ "{:,.0f}".format(item.product.price) }}
+                                DZD
+                            </td>
+                            <td style="text-align: center; padding: 15px;">
+                                <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                                    <a href="{{ url_for('update_cart', product_id=item.product.id, action='decrease') }}"
+                                        class="btn-icon"
+                                        style="width: 30px; height: 30px; background: var(--bg-section); border: 1px solid var(--border-color); border-radius: 4px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--text-main); font-size: 1.2rem;">
+                                        <i class="fas fa-minus"></i>
+                                    </a>
+                                    <span style="min-width: 30px; text-align: center; font-weight: 600;">{{ item.qty
+                                        }}</span>
+                                    <a href="{{ url_for('update_cart', product_id=item.product.id, action='increase') }}"
+                                        class="btn-icon"
+                                        style="width: 30px; height: 30px; background: var(--bg-section); border: 1px solid var(--border-color); border-radius: 4px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--text-main); font-size: 1.2rem;">
+                                        <i class="fas fa-plus"></i>
+                                    </a>
+                                </div>
+                            </td>
+                            <td
+                                style="text-align: center; padding: 15px; color: var(--accent-color); font-weight: 700;">
+                                {{
+                                "{:,.0f}".format(item.subtotal) }} DZD</td>
+                            <td style="text-align: center; padding: 15px;">
+                                <a href="{{ url_for('remove_from_cart', product_id=item.product.id) }}"
+                                    style="color: #ff4444; font-size: 1.1rem;"><i class="fas fa-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 30px; text-align: right;">
+                <h3 style="margin-bottom: 20px;">Total: <span class="highlight">{{ "{:,.0f}".format(total) }} DZD</span>
+                </h3>
+                <a href="{{ url_for('checkout') }}" class="btn btn-primary">Checkout</a>
+            </div>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 50px;">
+            <p style="font-size: 1.2rem; margin-bottom: 20px; color: var(--text-muted);">Your cart is empty.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary">Continue Shopping</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
