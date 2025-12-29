@@ -341,13 +341,18 @@ def inject_cart_count():
     return dict(cart_count=count)
 
 # --- Init DB ---
-def init_db():
-    with app.app_context():
-        # Ensure upload folder exists
-        if not os.path.exists(app.config['UPLOAD_FOLDER']):
+# Ensure DB is created on startup (also for Render)
+with app.app_context():
+    # Ensure upload folder exists
+    if not os.path.exists(app.config['UPLOAD_FOLDER']):
+        try:
             os.makedirs(app.config['UPLOAD_FOLDER'])
+        except OSError:
+            pass # Ignore if it exists or permission issue on read-only system
             
-        db.create_all()
+    db.create_all()
+    # Check if we need to seed
+    try:
         if Product.query.count() == 0:
             # Seed data (Supplements) - Using online images
             p1 = Product(name="Gold Standard Whey", price=12500, image="https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=400", category="Protein", description="Premium whey protein isolate for muscle recovery.")
@@ -356,8 +361,9 @@ def init_db():
             
             db.session.add_all([p1, p2, p3])
             db.session.commit()
-            print("Database seeded with Supplements!")
+            print("Database seeded within deployment!")
+    except Exception as e:
+        print(f"Error seeding DB: {e}")
 
 if __name__ == '__main__':
-    init_db()
     app.run(debug=True)
