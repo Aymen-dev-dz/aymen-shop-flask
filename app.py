@@ -38,7 +38,6 @@ from datetime import datetime
 from sqlalchemy import func
 
 # --- Models ---
-# --- Models ---
 class Product(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
@@ -408,7 +407,6 @@ with app.app_context():
             pass # Ignore if it exists or permission issue on read-only system
             
     db.create_all()
-    # Check if we need to seed
     # Check if we need to seed
     try:
         flag_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'instance', 'seeded.txt')

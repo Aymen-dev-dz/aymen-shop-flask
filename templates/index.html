@@ -91,9 +91,10 @@
             <div class="product-card" data-reveal data-category="{{ product.category }}">
                 <div class="product-image">
                     {% if product.image.startswith('http') %}
-                    <img src="{{ product.image }}" alt="{{ product.name }}">
+                    <img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy">
                     {% else %}
-                    <img src="{{ url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}">
+                    <img src="{{ url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}"
+                        loading="lazy">
                     {% endif %}
                     <div class="product-badge">New</div>
                     <div class="product-overlay">

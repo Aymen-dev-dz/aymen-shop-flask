@@ -145,6 +145,81 @@
     </div>
 </div>
 
+<!-- Logs and Requests Section -->
+<div
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px; margin-bottom: 40px;">
+
+    <!-- Client Requests -->
+    <div
+        style="background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(10px); padding: 30px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08);">
+        <h3
+            style="font-family: 'Rajdhani', sans-serif; font-size: 1.5rem; margin-bottom: 25px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 15px; text-transform: uppercase;">
+            <i class="fas fa-envelope-open-text"></i> Client Requests
+        </h3>
+        {% if client_requests %}
+        <div style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
+            {% for req in client_requests %}
+            <div
+                style="padding: 15px; margin-bottom: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 8px; border-left: 3px solid #00b894;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <strong style="color: #fff;">{{ req.subject }}</strong>
+                    <span style="font-size: 0.8rem; color: #636e72;">{{ req.date.strftime('%Y-%m-%d') }}</span>
+                </div>
+                <div style="font-size: 0.9rem; color: #a0a0a0; margin-bottom: 8px;">
+                    From: <span style="color: #fff;">{{ req.name }}</span> ({{ req.email }})
+                </div>
+                <div
+                    style="font-size: 0.9rem; color: #ccc; font-style: italic; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 5px;">
+                    "{{ req.message }}"
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 40px; color: #636e72;">
+            <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.3;"></i>
+            <p>No new requests.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Audit Logs -->
+    <div
+        style="background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(10px); padding: 30px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08);">
+        <h3
+            style="font-family: 'Rajdhani', sans-serif; font-size: 1.5rem; margin-bottom: 25px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 15px; text-transform: uppercase;">
+            <i class="fas fa-history"></i> Admin Activity Log
+        </h3>
+        {% if audit_logs %}
+        <div style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
+            {% for log in audit_logs %}
+            <div
+                style="padding: 12px; margin-bottom: 10px; background: rgba(255, 255, 255, 0.02); border-radius: 8px; display: flex; align-items: flex-start; gap: 12px; border: 1px solid rgba(255, 255, 255, 0.03);">
+                <div style="color: var(--accent-color); margin-top: 3px;">
+                    <i class="fas fa-circle" style="font-size: 0.5rem;"></i>
+                </div>
+                <div>
+                    <div style="font-size: 0.9rem; font-weight: 600; color: #fff; margin-bottom: 2px;">
+                        {{ log.action }}
+                    </div>
+                    <div style="font-size: 0.85rem; color: #a0a0a0; margin-bottom: 4px;">{{ log.details }}</div>
+                    <div style="font-size: 0.75rem; color: #636e72;">
+                        <i class="far fa-clock"></i> {{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }} | {{ log.user }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 40px; color: #636e72;">
+            <i class="fas fa-history" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.3;"></i>
+            <p>No activity recorded yet.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
 <!-- Product Inventory -->
 <div
     style="background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(10px); padding: 30px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08);">
@@ -158,10 +233,10 @@
             onmouseover="this.style.borderColor='rgba(255, 62, 62, 0.3)'"
             onmouseout="this.style.borderColor='rgba(255, 255, 255, 0.05)'">
             {% if product.image.startswith('http') %}
-            <img src="{{ product.image }}"
+            <img src="{{ product.image }}" loading="lazy"
                 style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 2px solid rgba(255, 255, 255, 0.1);">
             {% else %}
-            <img src="{{ url_for('static', filename='images/' + product.image) }}"
+            <img src="{{ url_for('static', filename='images/' + product.image) }}" loading="lazy"
                 style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 2px solid rgba(255, 255, 255, 0.1);"
                 onerror="this.src='https://via.placeholder.com/60?text=No+Img'">
             {% endif %}
