@@ -38,6 +38,7 @@ from datetime import datetime
 from sqlalchemy import func
 
 # --- Models ---
+# --- Models ---
 class Product(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
@@ -59,7 +60,31 @@ class Order(db.Model):
     date = db.Column(db.DateTime, default=datetime.utcnow)
     status = db.Column(db.String(20), default='Pending')
 
+class AuditLog(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    action = db.Column(db.String(50), nullable=False)
+    details = db.Column(db.Text, nullable=False)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    user = db.Column(db.String(50), default='Admin')
+
+class ClientRequest(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(100), nullable=False)
+    subject = db.Column(db.String(200), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    date = db.Column(db.DateTime, default=datetime.utcnow)
+    status = db.Column(db.String(20), default='New')
+
 # --- Helpers ---
+def log_audit(action, details):
+    try:
+        log = AuditLog(action=action, details=details)
+        db.session.add(log)
+        db.session.commit()
+    except Exception as e:
+        print(f"Failed to log audit: {e}")
+
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -79,15 +104,18 @@ def login():
         
         if username == ADMIN_USER and password == ADMIN_PASS:
             session['admin_logged_in'] = True
+            log_audit('Login', 'Admin logged in successfully.')
             flash('Logged in successfully.', 'success')
             return redirect(url_for('admin'))
         else:
+            log_audit('Login Attempt', f'Failed login attempt for user: {username}')
             flash('Invalid credentials.', 'danger')
             
     return render_template('login.html')
 
 @app.route('/logout')
 def logout():
+    log_audit('Logout', 'Admin logged out.')
     session.pop('admin_logged_in', None)
     flash('Logged out successfully.', 'success')
     return redirect(url_for('login'))
@@ -96,6 +124,23 @@ def logout():
 def index():
     products = db.session.execute(db.select(Product)).scalars().all()
     return render_template('index.html', products=products)
+
+@app.route('/contact', methods=['GET', 'POST'])
+def contact():
+    if request.method == 'POST':
+        name = request.form['name']
+        email = request.form['email']
+        subject = request.form['subject']
+        message = request.form['message']
+        
+        new_request = ClientRequest(name=name, email=email, subject=subject, message=message)
+        db.session.add(new_request)
+        db.session.commit()
+        
+        flash('Your message has been sent successfully!', 'success')
+        return redirect(url_for('contact'))
+        
+    return render_template('contact.html')
 
 @app.route('/search', methods=['GET'])
 def search():
@@ -258,6 +303,7 @@ def order_success():
 def delete_order(order_id):
     order = db.session.get(Order, order_id)
     if order:
+        log_audit('Delete Order', f'Deleted order ID: {order_id} for {order.first_name} {order.last_name}')
         db.session.delete(order)
         db.session.commit()
         flash('Order deleted successfully!', 'success')
@@ -268,8 +314,10 @@ def delete_order(order_id):
 def update_order_status(order_id):
     order = db.session.get(Order, order_id)
     if order:
+        old_status = order.status
         order.status = 'Completed' if order.status == 'Pending' else 'Pending'
         db.session.commit()
+        log_audit('Update Status', f'Updated order ID: {order_id} status from {old_status} to {order.status}')
         flash(f'Order status updated to {order.status}!', 'success')
     return redirect(url_for('admin'))
 
@@ -277,8 +325,10 @@ def update_order_status(order_id):
 @login_required
 def delete_product(product_id):
     product = Product.query.get_or_404(product_id)
+    product_name = product.name
     db.session.delete(product)
     db.session.commit()
+    log_audit('Delete Product', f'Deleted product: {product_name}')
     flash('Product deleted successfully!', 'success')
     return redirect(url_for('admin'))
 
@@ -313,6 +363,7 @@ def admin():
             new_product = Product(name=name, price=price, image=filename, category=category, description=description)
             db.session.add(new_product)
             db.session.commit()
+            log_audit('Add Product', f'Added new product: {name}')
             flash('Product added successfully!', 'success')
             return redirect(url_for('admin'))
         else:
@@ -326,11 +377,17 @@ def admin():
     total_revenue = db.session.query(func.sum(Order.total)).scalar() or 0
     recent_orders = Order.query.order_by(Order.date.desc()).limit(5).all()
     
+    # Logs and Requests
+    audit_logs = AuditLog.query.order_by(AuditLog.timestamp.desc()).limit(50).all()
+    client_requests = ClientRequest.query.order_by(ClientRequest.date.desc()).limit(20).all()
+    
     return render_template('admin.html', products=products, 
                            total_products=total_products, 
                            total_orders=total_orders, 
                            total_revenue=total_revenue,
-                           recent_orders=recent_orders)
+                           recent_orders=recent_orders,
+                           audit_logs=audit_logs,
+                           client_requests=client_requests)
 
 @app.context_processor
 def inject_cart_count():
@@ -352,16 +409,31 @@ with app.app_context():
             
     db.create_all()
     # Check if we need to seed
+    # Check if we need to seed
     try:
-        if Product.query.count() == 0:
-            # Seed data (Supplements) - Using online images
-            p1 = Product(name="Gold Standard Whey", price=12500, image="https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=400", category="Protein", description="Premium whey protein isolate for muscle recovery.")
-            p2 = Product(name="BCAA Energy Blast", price=4500, image="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400", category="Amino Acids", description="Intra-workout BCAA powder with electrolytes.")
-            p3 = Product(name="Mega Multi-V", price=3200, image="https://images.unsplash.com/photo-1556656793-08538906a9f8?w=400", category="Wellness", description="Complete daily multivitamin for peak performance.")
+        flag_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'instance', 'seeded.txt')
+        
+        # Ensure instance folder exists
+        if not os.path.exists(os.path.dirname(flag_file)):
+             try:
+                 os.makedirs(os.path.dirname(flag_file))
+             except OSError:
+                 pass
+
+        if not os.path.exists(flag_file):
+            if Product.query.count() == 0:
+                # Seed data (Supplements) - Using online images
+                p1 = Product(name="Gold Standard Whey", price=12500, image="https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=400", category="Protein", description="Premium whey protein isolate for muscle recovery.")
+                p2 = Product(name="BCAA Energy Blast", price=4500, image="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400", category="Amino Acids", description="Intra-workout BCAA powder with electrolytes.")
+                p3 = Product(name="Mega Multi-V", price=3200, image="https://images.unsplash.com/photo-1556656793-08538906a9f8?w=400", category="Wellness", description="Complete daily multivitamin for peak performance.")
+                
+                db.session.add_all([p1, p2, p3])
+                db.session.commit()
+                print("Database seeded!")
             
-            db.session.add_all([p1, p2, p3])
-            db.session.commit()
-            print("Database seeded within deployment!")
+            # Create flag file
+            with open(flag_file, 'w') as f:
+                f.write('seeded')
     except Exception as e:
         print(f"Error seeding DB: {e}")
 
